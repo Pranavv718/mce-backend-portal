@@ -32,7 +32,7 @@ app.use('/api/', limiter);
 
 // CORS configuration
 app.use(cors({
-
+  // Use array notation for multiple allowed origins for clarity
   origin: process.env.FRONTEND_URL || ['http://localhost:8080', 'http://localhost:5173', 'https://mce-student-frontend-one.vercel.app/'],
   credentials: true
 }));
@@ -76,10 +76,16 @@ app.use(errorHandler);
 // Database connection
 const connectDB = async () => {
   try {
+    // Check if MONGODB_URI is provided
+    if (!process.env.MONGODB_URI) {
+        throw new Error('MONGODB_URI environment variable is not set.');
+    }
     const conn = await mongoose.connect(process.env.MONGODB_URI);
-    console.log(MongoDB Connected: ${conn.connection.host});
+    // FIXED: Use backticks for template literal
+    console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
     console.error('Database connection error:', error.message);
+    // Exit process with failure
     process.exit(1);
   }
 };
@@ -91,21 +97,26 @@ const startServer = async () => {
   await connectDB();
   
   app.listen(PORT, () => {
-    console.log(🚀 Server running on port ${PORT});
-    console.log(📚 MCE Student Portal API ready for students!);
-    console.log(🌍 Environment: ${process.env.NODE_ENV});
+    // FIXED: Use backticks for template literal
+    console.log(`🚀 Server running on port ${PORT}`);
+    console.log('📚 MCE Student Portal API ready for students!');
+    // FIXED: Use backticks for template literal
+    console.log(`🌍 Environment: ${process.env.NODE_ENV}`);
   });
 };
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (err, promise) => {
   console.log('Unhandled Promise Rejection:', err.message);
+  // Close server & exit process
+  // In a real-world app, you might gracefully close the server before exit.
   process.exit(1);
 });
 
 // Handle uncaught exceptions
 process.on('uncaughtException', (err) => {
   console.log('Uncaught Exception:', err.message);
+  // Close server & exit process
   process.exit(1);
 });
 
